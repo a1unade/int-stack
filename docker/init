@@ -1,0 +1,27 @@
+#!/bin/sh
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+export PATH=/bin
+export HOME=/root
+export TERM=linux
+export PS1='stack-vm:~# '
+cd /root
+
+if ! insmod /int_stack.ko; then
+    echo 'ERROR: could not load int_stack.ko; inspect dmesg'
+else
+    echo
+    echo 'int_stack lab - isolated Linux VM'
+    echo 'Module loaded. Device: /dev/int_stack'
+    echo 'Commands: kernel_stack --help | demo-basic | demo-resize | stack_test'
+    echo 'Exit: poweroff -f  (or Ctrl-A, X in the Docker terminal)'
+    echo
+fi
+
+# A controlling terminal makes Ctrl-C work for guest commands.
+setsid cttyhack /bin/sh -i
+poweroff -f

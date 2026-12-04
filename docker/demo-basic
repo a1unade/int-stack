@@ -1,0 +1,12 @@
+#!/bin/sh
+run() { printf '#'; printf ' %s' "$@"; printf '\n'; "$@"; }
+kernel_stack unwind >/dev/null
+run kernel_stack set-size 2
+run kernel_stack push 1
+run kernel_stack push 2
+run kernel_stack push 3
+status=$?
+printf '# echo $?\n%s\n' "$status"
+run kernel_stack pop
+run kernel_stack pop
+run kernel_stack pop
